@@ -26,17 +26,22 @@ func TestAttachOptionsDefaults(t *testing.T) {
 	}
 }
 
-// TestNotYetImplemented documente que les fonctions publiques retournent
-// ErrNotImplemented tant que le MVP n'est pas livré. Ce test sera modifié
-// au fur et à mesure de l'implémentation.
+// TestNotYetImplemented documente le contrat WIP des fonctions non encore
+// implémentées. Attach() est retiré de cette liste depuis v0.1.0.
 func TestNotYetImplemented(t *testing.T) {
-	if _, err := Attach(nil, nil, AttachOptions{}); !errors.Is(err, ErrNotImplemented) {
-		t.Errorf("Attach: attendu ErrNotImplemented, obtenu %v", err)
-	}
 	if _, err := Extract(nil); !errors.Is(err, ErrNotImplemented) {
 		t.Errorf("Extract: attendu ErrNotImplemented, obtenu %v", err)
 	}
 	if _, err := Validate(nil); !errors.Is(err, ErrNotImplemented) {
 		t.Errorf("Validate: attendu ErrNotImplemented, obtenu %v", err)
+	}
+}
+
+func TestAttachRejectsEmptyInput(t *testing.T) {
+	if _, err := Attach(nil, []byte("<xml/>"), AttachOptions{}); err == nil {
+		t.Error("Attach avec pdf vide doit retourner une erreur")
+	}
+	if _, err := Attach([]byte("%PDF-1.4"), nil, AttachOptions{}); err == nil {
+		t.Error("Attach avec xml vide doit retourner une erreur")
 	}
 }

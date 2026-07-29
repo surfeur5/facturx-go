@@ -6,7 +6,7 @@
 
 Bibliothèque Go pour manipuler des factures **Factur-X** (norme franco-allemande de facturation électronique hybride, PDF/A-3 avec XML CII embarqué, EN 16931).
 
-> **Status: WIP** — MVP en développement. Ne pas utiliser en production tant que le repo n'a pas de release taggée.
+> **Status : v0.1.0** — `Attach()` opérationnel, validé end-to-end contre le validator SuperPDP (le PDF post-processé passe le check basique « factur-x.xml embarqué trouvé »). `Extract()` et `Validate()` restent à faire (roadmap v0.2.0).
 
 ## Contexte
 
@@ -75,11 +75,11 @@ if !report.IsValid {
 
 ## Statut d'implémentation
 
-- [ ] `Attach()` — MVP : ajout de `/AF` + `/AFRelationship` sur PDF existant
-- [ ] `Extract()` — extraction du XML embarqué
-- [ ] `Validate()` — validation XSD + EN16931 + BR-FR
-- [ ] `Generate()` — génération XML CII depuis struct Go typée
-- [ ] Conformité PDF/A-3 stricte (metadata XMP, colorspace, fonts embarqués)
+- [x] **v0.1.0** `Attach()` — MVP : ajout de `/AF` + `/AFRelationship` sur PDF existant, testé contre le validator SuperPDP
+- [ ] v0.2.0 `Extract()` — extraction du XML embarqué
+- [ ] v0.2.0 `Validate()` — validation XSD + EN16931 + BR-FR
+- [ ] v0.3.0 Conformité PDF/A-3 stricte (metadata XMP, OutputIntent, fonts embarqués)
+- [ ] v0.4.0 `Generate()` — génération XML CII depuis struct Go typée
 
 ## Contexte de création
 

@@ -102,23 +102,7 @@ func (o *AttachOptions) defaults() {
 // dans la version actuelle. Suivre la roadmap dans README.md.
 var ErrNotImplemented = errors.New("facturx: not implemented yet — see roadmap")
 
-// Attach embarque un XML CII dans un PDF existant en tant que fichier associé
-// Factur-X. Le PDF de sortie contient les markers /AF (catalog) et
-// /AFRelationship (filespec) requis par la spec.
-//
-// pdfBytes : bytes du PDF de base (généré par gofpdf, unipdf, chromedp…).
-// xmlBytes : XML CII conforme EN 16931 (généré par l'appelant).
-//
-// Retourne les bytes du Factur-X. Si le PDF de base contient déjà un
-// attachment du même nom, il est remplacé.
-//
-// Statut : WIP.
-func Attach(pdfBytes, xmlBytes []byte, opts AttachOptions) ([]byte, error) {
-	opts.defaults()
-	_ = pdfBytes
-	_ = xmlBytes
-	return nil, ErrNotImplemented
-}
+// Attach est implémenté dans attach.go.
 
 // Extract retourne le XML CII embarqué dans un Factur-X. Cherche d'abord un
 // fichier associé avec /AFRelationship, puis fallback sur l'attachment nommé
