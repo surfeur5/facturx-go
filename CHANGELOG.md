@@ -2,6 +2,24 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/), versionning [semver](https://semver.org/).
 
+## v0.2.0 — 2026-07-31
+
+Génération XML CII typée.
+
+### Added
+
+- `Generate(inv Invoice) ([]byte, error)` : sérialise un `Invoice` (modèle sémantique EN 16931) en XML CrossIndustryInvoice D22B. L'ordre des éléments XML est **garanti conforme au schéma XSD** par la structure des types internes (fix pour l'erreur `SellerAssignedID: This element is not expected` remontée par les validateurs sur les XML naïfs).
+- Types métier publics : `Invoice`, `Party`, `Address`, `Line`, `VATBreakdown`, `Totals`, `Note`.
+- Constantes typées : `InvoiceTypeCommercial` (380), `InvoiceTypeCreditNote` (381), `GuidelineFacturXEN16931`.
+- Validation locale des champs obligatoires EN 16931 avant sérialisation (numéro, dates, parties, lignes, VAT).
+- Test d'intégration mis à jour pour utiliser `Generate() + Attach()` — le PDF résultant passe la détection de format SuperPDP sans erreur XSD.
+
+### Known limitations
+
+- Couvre le sous-ensemble EN 16931 utilisé pour les factures B2B commerciales simples. Cas avancés à venir : allowances/charges, additional supporting documents, mandates, delivery terms.
+- Pas encore de `Marshal(Invoice) ([]byte, error)` pour le format UBL (uniquement CII).
+
+
 ## v0.1.0 — 2026-07-29
 
 Premier release fonctionnel.

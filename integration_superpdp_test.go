@@ -54,8 +54,12 @@ func TestIntegration_SuperPDPValidator(t *testing.T) {
 		t.Fatalf("read base pdf: %v", err)
 	}
 
-	// 2. Attache un XML CII minimal via notre lib.
-	out, err := Attach(pdfBytes, []byte(minimalCII), AttachOptions{})
+	// 2. Génère un CII conforme EN 16931 via Generate() puis Attach() dans le PDF.
+	xmlBytes, err := Generate(sampleInvoice())
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	out, err := Attach(pdfBytes, xmlBytes, AttachOptions{})
 	if err != nil {
 		t.Fatalf("Attach: %v", err)
 	}
