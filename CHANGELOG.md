@@ -2,6 +2,28 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/), versionning [semver](https://semver.org/).
 
+## v0.3.0 — 2026-08-02
+
+**Conformité Factur-X complète.** Le pipeline `Generate()` + `Attach()` produit
+maintenant un PDF qui passe **is_valid: true** sur les 3 validateurs SuperPDP
+(XSD Cross-Industry Invoice, Schematron EN 16931, règles BR-FR-Flux2).
+
+### Breaking changes
+
+- **`GuidelineFacturXEN16931`** : la valeur passe de `urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:en16931` à `urn:cen.eu:en16931:2017` (URI pur EN 16931, attendu par PPF/SuperPDP pour appliquer le Schematron). L'ancienne valeur pointait vers un profil « conformant extension » non standardisé.
+
+### Added
+
+- Constantes de guideline : `GuidelineFacturXBasic`, `GuidelineFacturXBasicWL`, `GuidelineFacturXMinimum`, `GuidelineFacturXExtended`.
+- Champs `Party.ElectronicAddress` + `Party.ElectronicAddressScheme` (BT-34/BT-49) — obligatoires selon BR-FR-12/13 pour la conformité française.
+- Le SIREN passe maintenant dans `SpecifiedLegalOrganization` (BT-30/BT-47) au lieu de `SpecifiedTaxRegistration` — les validateurs BR-FR-10 cherchaient au bon endroit.
+- `BusinessProcess` par défaut = `"M1"` (facturation commerciale) si non renseigné — requis par BR-FR-08.
+- `ApplicableHeaderTradeDelivery` contient maintenant `ActualDeliverySupplyChainEvent` avec la date d'émission par défaut (BT-72) — évite le warning `PEPPOL-EN16931-R008 empty element`.
+
+### Fixed
+
+- Ordre XSD strict : `SpecifiedLegalOrganization` avant `PostalTradeAddress`, `URIUniversalCommunication` entre l'adresse et `SpecifiedTaxRegistration`.
+
 ## v0.2.0 — 2026-07-31
 
 Génération XML CII typée.

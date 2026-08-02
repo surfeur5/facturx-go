@@ -6,7 +6,7 @@
 
 Bibliothèque Go pour manipuler des factures **Factur-X** (norme franco-allemande de facturation électronique hybride, PDF/A-3 avec XML CII embarqué, EN 16931).
 
-> **Status : v0.2.0** — `Attach()` et `Generate()` opérationnels. Le pipeline complet (Generate XML CII typé → Attach dans un PDF) produit un fichier reconnu comme CrossIndustryInvoice par le validator SuperPDP, sans erreurs XSD. `Extract()` et `Validate()` restent à faire.
+> **Status : v0.3.0** — `Attach()` et `Generate()` opérationnels. Le pipeline complet produit un PDF Factur-X **pleinement conforme** : `is_valid: true` sur les 3 validateurs SuperPDP (XSD Cross-Industry Invoice, Schematron EN 16931, règles BR-FR-Flux2). `Extract()` et `Validate()` restent à faire.
 
 ## Contexte
 

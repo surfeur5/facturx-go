@@ -15,10 +15,11 @@ func sampleInvoice() Invoice {
 		Currency:  "EUR",
 		DueDate:   &dueDate,
 		Seller: Party{
-			Name:          "Maison EV2C",
-			VATID:         "FR34102017498",
-			LegalID:       "102017498",
-			LegalIDScheme: "0002",
+			Name:              "Maison EV2C",
+			VATID:             "FR34102017498",
+			LegalID:           "102017498",
+			LegalIDScheme:     "0002",
+			ElectronicAddress: "contact@ev2c.fr",
 			PostalAddress: Address{
 				LineOne:     "70 rue Gilles Bouvier",
 				PostCode:    "76300",
@@ -34,9 +35,10 @@ func sampleInvoice() Invoice {
 				CityName:    "Paris",
 				CountryCode: "FR",
 			},
-			VATID:         "FR12345678901",
-			LegalID:       "123456789",
-			LegalIDScheme: "0002",
+			VATID:             "FR12345678901",
+			LegalID:           "123456789",
+			LegalIDScheme:     "0002",
+			ElectronicAddress: "compta@client-test.fr",
 		},
 		Lines: []Line{
 			{
@@ -76,7 +78,7 @@ func TestGenerate_ProducesValidXML(t *testing.T) {
 		`<?xml version="1.0" encoding="UTF-8"?>`,
 		`<rsm:CrossIndustryInvoice`,
 		`xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"`,
-		`urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:en16931`,
+		`urn:cen.eu:en16931:2017`,
 		`<ram:ID>FAC-2026-000001</ram:ID>`,
 		`<ram:TypeCode>380</ram:TypeCode>`,
 		`<udt:DateTimeString format="102">20260731</udt:DateTimeString>`,

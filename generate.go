@@ -80,9 +80,15 @@ func toXML(inv Invoice) xmlCII {
 			IssueDateTime: xmlDateTime{DateString: xmlDateString{Format: "102", Value: inv.IssueDate.Format("20060102")}},
 		},
 	}
-	if bp := inv.BusinessProcess; bp != "" {
-		doc.Context.BusinessProcess = &xmlIDContainer{ID: bp}
+	// BusinessProcess (BT-23) — obligatoire pour BR-FR-08. Défaut "M1" =
+	// facturation commerciale de biens/services (le plus courant, aligné sur
+	// ce que SuperPDP émet lui-même). Valeurs acceptées : B1/S1/M1/B2/S2/M2/
+	// S3/B4/S4/M4/S5/S6/B7/S7/B8/S8/M8/B9/S9/M9.
+	bp := inv.BusinessProcess
+	if bp == "" {
+		bp = "M1"
 	}
+	doc.Context.BusinessProcess = &xmlIDContainer{ID: bp}
 	for _, n := range inv.Notes {
 		doc.Document.Notes = append(doc.Document.Notes, xmlDocNote{Content: n.Content, SubjectCode: n.SubjectCode})
 	}
@@ -128,6 +134,12 @@ func toXML(inv Invoice) xmlCII {
 		Buyer:  partyToXML(inv.Buyer),
 	}
 
+	// Delivery : ActualDeliverySupplyChainEvent avec la date d'émission par
+	// défaut (BT-72). Évite l'élément vide et le warning PEPPOL R008.
+	doc.Transaction.Delivery.ActualDeliveryEvent = &xmlDeliveryEvent{
+		OccurrenceDateTime: xmlDateTime{DateString: xmlDateString{Format: "102", Value: inv.IssueDate.Format("20060102")}},
+	}
+
 	// Settlement
 	doc.Transaction.Settlement = xmlHeaderSettlement{
 		Currency: inv.Currency,
@@ -164,6 +176,16 @@ func toXML(inv Invoice) xmlCII {
 
 func partyToXML(p Party) xmlParty {
 	x := xmlParty{Name: p.Name}
+	// SIREN / identifiant légal → SpecifiedLegalOrganization (BT-30/BT-47),
+	// pas SpecifiedTaxRegistration. C'est là que les validateurs BR-FR-10
+	// cherchent le SIREN.
+	if p.LegalID != "" {
+		scheme := p.LegalIDScheme
+		if scheme == "" {
+			scheme = "0002" // SIREN par défaut
+		}
+		x.LegalOrg = &xmlLegalOrg{ID: xmlTaxID{SchemeID: scheme, Value: p.LegalID}}
+	}
 	if !addressEmpty(p.PostalAddress) {
 		x.PostalAddress = &xmlAddress{
 			PostcodeCode: p.PostalAddress.PostCode,
@@ -173,13 +195,15 @@ func partyToXML(p Party) xmlParty {
 			CountryID:    p.PostalAddress.CountryCode,
 		}
 	}
-	if p.LegalID != "" {
-		scheme := p.LegalIDScheme
+	// Adresse électronique universelle (BT-34/BT-49) — requis par BR-FR-12/13.
+	if p.ElectronicAddress != "" {
+		scheme := p.ElectronicAddressScheme
 		if scheme == "" {
-			scheme = "0002"
+			scheme = "EM"
 		}
-		x.TaxRegistrations = append(x.TaxRegistrations, xmlTaxReg{ID: xmlTaxID{SchemeID: scheme, Value: p.LegalID}})
+		x.URIComm = &xmlURIComm{URIID: xmlTaxID{SchemeID: scheme, Value: p.ElectronicAddress}}
 	}
+	// Identifiant TVA (BT-31/BT-48) → SpecifiedTaxRegistration schemeID=VA.
 	if p.VATID != "" {
 		x.TaxRegistrations = append(x.TaxRegistrations, xmlTaxReg{ID: xmlTaxID{SchemeID: "VA", Value: p.VATID}})
 	}

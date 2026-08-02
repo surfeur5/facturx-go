@@ -66,8 +66,22 @@ const (
 	InvoiceTypeCreditNote InvoiceType = "381"
 )
 
-// GuidelineFacturXEN16931 est l'identifiant EN16931 profil Factur-X.
-const GuidelineFacturXEN16931 = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:en16931"
+// Constantes de guideline pour l'identifiant EN 16931 / Factur-X.
+// L'URI en vigueur dépend du profil visé :
+//   - MINIMUM / BASIC WL / BASIC : urn:factur-x.eu:1p0:<profile>
+//   - EN 16931 (pur) : urn:cen.eu:en16931:2017 — c'est celui que les validateurs
+//     PPF/SuperPDP attendent pour appliquer le Schematron EN16931
+//   - EXTENDED : urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended
+//
+// GuidelineFacturXEN16931 pointe sur l'URI EN 16931 pur — c'est le défaut
+// utilisé si Invoice.GuidelineID est vide.
+const (
+	GuidelineFacturXEN16931 = "urn:cen.eu:en16931:2017"
+	GuidelineFacturXBasic   = "urn:factur-x.eu:1p0:basic"
+	GuidelineFacturXBasicWL = "urn:factur-x.eu:1p0:basicwl"
+	GuidelineFacturXMinimum = "urn:factur-x.eu:1p0:minimum"
+	GuidelineFacturXExtended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"
+)
 
 // Note attachée à l'en-tête.
 type Note struct {
@@ -90,6 +104,13 @@ type Party struct {
 	LegalID string
 	// LegalIDScheme (BT-30-1 / BT-47-1) — "0002" pour SIREN. Requis si LegalID.
 	LegalIDScheme string
+	// ElectronicAddress (BT-34 / BT-49) — adresse électronique universelle du
+	// vendeur ou acheteur. Obligatoire pour BR-FR-12/BR-FR-13. Généralement
+	// une adresse email avec le scheme "EM".
+	ElectronicAddress string
+	// ElectronicAddressScheme — défaut "EM" (email). Autres : "0088" (GLN),
+	// "0225" (SIRET Peppol FR), etc.
+	ElectronicAddressScheme string
 }
 
 // Address = PostalTradeAddress (BG-5 / BG-8).
@@ -262,11 +283,26 @@ type xmlHeaderAgreement struct {
 	Buyer  xmlParty `xml:"ram:BuyerTradeParty"`
 }
 
-// xmlParty — ORDRE XSD : Name, PostalTradeAddress, SpecifiedTaxRegistration…
+// xmlParty — ORDRE XSD : Name, SpecifiedLegalOrganization, PostalTradeAddress,
+// URIUniversalCommunication, SpecifiedTaxRegistration. SpecifiedLegalOrganization
+// porte le SIREN (BT-30 / BT-47) — les validateurs BR-FR-10 vérifient qu'il y est.
+// À ne pas confondre avec SpecifiedTaxRegistration qui porte l'identifiant TVA
+// (BT-31 / BT-48). URIUniversalCommunication porte l'adresse électronique
+// universelle (BT-34 / BT-49).
 type xmlParty struct {
-	Name              string             `xml:"ram:Name"`
-	PostalAddress     *xmlAddress        `xml:"ram:PostalTradeAddress,omitempty"`
-	TaxRegistrations  []xmlTaxReg        `xml:"ram:SpecifiedTaxRegistration,omitempty"`
+	Name             string             `xml:"ram:Name"`
+	LegalOrg         *xmlLegalOrg       `xml:"ram:SpecifiedLegalOrganization,omitempty"`
+	PostalAddress    *xmlAddress        `xml:"ram:PostalTradeAddress,omitempty"`
+	URIComm          *xmlURIComm        `xml:"ram:URIUniversalCommunication,omitempty"`
+	TaxRegistrations []xmlTaxReg        `xml:"ram:SpecifiedTaxRegistration,omitempty"`
+}
+
+type xmlLegalOrg struct {
+	ID xmlTaxID `xml:"ram:ID"`
+}
+
+type xmlURIComm struct {
+	URIID xmlTaxID `xml:"ram:URIID"`
 }
 
 type xmlAddress struct {
@@ -286,8 +322,17 @@ type xmlTaxID struct {
 	Value    string `xml:",chardata"`
 }
 
-// xmlHeaderDelivery — élément obligatoire même si vide (auto-fermant).
-type xmlHeaderDelivery struct{}
+// xmlHeaderDelivery — élément obligatoire. Contient au moins
+// ActualDeliverySupplyChainEvent (BT-72 date de livraison effective) pour
+// éviter le warning PEPPOL-EN16931-R008 "Document MUST not contain empty
+// elements". Défaut = date d'émission de la facture.
+type xmlHeaderDelivery struct {
+	ActualDeliveryEvent *xmlDeliveryEvent `xml:"ram:ActualDeliverySupplyChainEvent,omitempty"`
+}
+
+type xmlDeliveryEvent struct {
+	OccurrenceDateTime xmlDateTime `xml:"ram:OccurrenceDateTime"`
+}
 
 type xmlHeaderSettlement struct {
 	Currency     string           `xml:"ram:InvoiceCurrencyCode"`
