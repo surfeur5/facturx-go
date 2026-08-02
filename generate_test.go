@@ -15,15 +15,15 @@ func sampleInvoice() Invoice {
 		Currency:  "EUR",
 		DueDate:   &dueDate,
 		Seller: Party{
-			Name:              "Maison EV2C",
-			VATID:             "FR34102017498",
-			LegalID:           "102017498",
+			Name:              "Ma Société SAS",
+			VATID:             "FR12345678901",
+			LegalID:           "123456789",
 			LegalIDScheme:     "0002",
-			ElectronicAddress: "contact@ev2c.fr",
+			ElectronicAddress: "compta@ma-societe.example",
 			PostalAddress: Address{
-				LineOne:     "70 rue Gilles Bouvier",
-				PostCode:    "76300",
-				CityName:    "Sotteville-lès-Rouen",
+				LineOne:     "1 rue de l'Exemple",
+				PostCode:    "75001",
+				CityName:    "Paris",
 				CountryCode: "FR",
 			},
 		},
@@ -99,8 +99,9 @@ func TestGenerate_SellerAssignedIDComesBeforeName(t *testing.T) {
 		t.Fatalf("Generate: %v", err)
 	}
 	s := string(xml)
-	// Bug XSD constaté sur ev2c/buildFacturXEN16931 : SellerAssignedID était placé
-	// APRÈS Name → rejeté par le validator. Ce test verrouille l'ordre correct.
+	// Bug XSD classique : quand SellerAssignedID est placé APRÈS Name (au lieu
+	// d'AVANT selon la sequence TradeProductType), les validateurs XSD/Schematron
+	// rejettent avec "This element is not expected". Ce test verrouille l'ordre.
 	sellerIdx := strings.Index(s, "<ram:SellerAssignedID>")
 	nameIdx := strings.Index(s, "<ram:Name>Bougie")
 	if sellerIdx < 0 || nameIdx < 0 {

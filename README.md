@@ -81,10 +81,6 @@ if !report.IsValid {
 - [ ] v0.3.0 `Validate()` — validation XSD + EN16931 + BR-FR
 - [ ] v0.4.0 Conformité PDF/A-3 stricte (metadata XMP, OutputIntent, fonts embarqués)
 
-## Contexte de création
-
-Extrait du projet [ev2c](https://github.com/surfeur5) (plateforme e-commerce EV2C — Maison EV2C, Sotteville-les-Rouen). L'audit du générateur Factur-X interne (basé sur `gofpdf`) contre le validator [SuperPDP](https://superpdp.tech) a révélé l'absence des markers `/AF` requis par la spec. Cette lib est le fix propre, open-sourcé.
-
 ## License
 
 MIT — voir [LICENSE](LICENSE).
